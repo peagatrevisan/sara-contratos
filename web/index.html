@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SARA – Saúde: Alerta de Renovação Antecipada</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/sora@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/sora@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/sora@5/700.css">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<aside class="side">
+  <div class="brand"><span class="dot"></span><div><b>SARA</b><small>Saúde: Alerta de Renovação Antecipada</small></div></div>
+  <nav>
+    <button class="tab on" data-tab="painel">Painel</button>
+    <button class="tab" data-tab="pdf">Ler contrato (PDF)</button>
+    <button class="tab" data-tab="fontes">Fontes de dados</button>
+    <button class="tab" data-tab="sobre">Sobre</button>
+  </nav>
+  <div class="side-status" id="sideStatus"></div>
+</aside>
+
+<main>
+  <!-- PAINEL -->
+  <section id="tab-painel" class="view on">
+    <header class="top">
+      <div><span class="kick">Painel</span><h1>Contratos vigentes por prazo</h1>
+        <p class="muted" id="refInfo"></p></div>
+      <div class="controls">
+        <label>Data de referência<input type="date" id="ref"></label>
+        <button class="ghost sm" id="btnRecorte" title="Data do recorte usado no hackathon">Recorte 11/12/2026</button>
+        <label>Fonte<select id="fonte"><option value="todas">Todas</option><option value="sc">dados.sc.gov.br</option><option value="pncp">PNCP</option></select></label>
+      </div>
+    </header>
+
+    <div id="vazio" class="empty hidden">
+      <h2>Nenhuma base carregada ainda</h2>
+      <p>Busque os contratos na API pública do PNCP ou carregue o arquivo do dados.sc.gov.br.</p>
+      <button class="primary" data-goto="fontes">Ir para Fontes de dados</button>
+    </div>
+
+    <div id="painel">
+      <div class="cards" id="cards"></div>
+
+      <div class="alertbar">
+        <div><b>Alerta de vencimento</b><span class="muted"> · contratos que vencem em até</span>
+          <select id="limite"><option>30</option><option>90</option><option>120</option><option>180</option></select><span class="muted">dias para</span>
+          <input type="email" id="email" class="email"></div>
+        <div class="btns">
+          <button class="primary" id="btnEnviar">Enviar agora</button>
+          <a class="ghost" id="lnkOutlook" target="_blank">Outlook</a>
+          <a class="ghost" id="lnkGmail" target="_blank">Gmail</a>
+        </div>
+      </div>
+      <p class="msg" id="msgAlerta"></p>
+
+      <div class="filters">
+        <select id="fFaixa"><option value="">Todas as faixas</option><option>≤30 dias</option><option>≤90 dias</option><option>≤120 dias</option><option>≤180 dias</option><option>>180 dias</option></select>
+        <select id="fCrit"><option value="">Toda criticidade</option><option>Alta</option><option>Média</option><option>Baixa</option></select>
+        <select id="fCat"><option value="">Todas as categorias</option><option>Serviço contínuo</option><option>Fornecimento contínuo</option><option>Obra ou projeto</option><option>Outros (a classificar)</option></select>
+        <input id="fBusca" placeholder="Buscar no objeto, número ou fornecedor">
+        <select id="ordem"><option value="dias">Ordenar por prazo</option><option value="score">Ordenar por prioridade (score)</option><option value="valor">Ordenar por valor</option></select>
+      </div>
+      <div class="tablewrap"><table id="tabela"><thead><tr>
+        <th>Dias</th><th>Faixa</th><th>Contrato</th><th>Objeto</th><th>Fornecedor</th><th class="r">Valor</th><th>Criticidade</th><th class="r">Score</th><th>Fonte</th>
+      </tr></thead><tbody></tbody></table></div>
+      <p class="muted small" id="contagem"></p>
+
+      <h3 class="sec">Enviados pelo gestor</h3>
+      <div id="enviados" class="muted">Nenhum contrato enviado ainda.</div>
+    </div>
+  </section>
+
+  <!-- PDF -->
+  <section id="tab-pdf" class="view">
+    <header class="top"><div><span class="kick">Leitura</span><h1>Ler contrato ou Termo de Referência</h1>
+      <p class="muted">A regra extrai os campos; a IA (opcional) escreve o parecer; o gestor confere e decide.</p></div></header>
+    <label class="drop" id="drop"><input type="file" id="pdf" accept="application/pdf">
+      <b>Clique ou arraste o PDF aqui</b><span class="muted">Contratos e TRs de até ~100 páginas. CPF, e-mail e telefone são mascarados.</span></label>
+    <p class="msg" id="msgPdf"></p>
+    <div id="resPdf" class="hidden">
+      <div class="tagrow"><span class="tag regra">Extraído por regra</span><span id="tipoDoc" class="tag"></span><span id="pagDoc" class="muted small"></span></div>
+      <div class="grid" id="campos"></div>
+      <div id="avisos"></div>
+      <div class="pub hidden" id="boxPub"><label>Data de publicação no DOE <input type="date" id="pub"></label><span class="muted small">A vigência conta da publicação; o gestor informa a data e a Sara calcula o prazo.</span></div>
+      <div class="grid" id="prazo"></div>
+      <h3 class="sec">Trechos das cláusulas</h3><div id="trechos"></div>
+      <div class="btns mt"><button class="primary" id="btnParecer">Gerar parecer</button><button class="ghost" id="btnAdd">Adicionar ao painel</button></div>
+      <div id="parecer"></div>
+    </div>
+  </section>
+
+  <!-- FONTES -->
+  <section id="tab-fontes" class="view">
+    <header class="top"><div><span class="kick">Dados</span><h1>Fontes de dados públicas</h1><p class="muted">Só dados oficiais e públicos. Nenhuma senha é necessária.</p></div></header>
+    <div class="two">
+      <div class="box">
+        <h3>PNCP · API pública</h3>
+        <p class="muted">Portal Nacional de Contratações Públicas. Busca os contratos do órgão pelo CNPJ (padrão: Fundo Estadual de Saúde de SC).</p>
+        <label>CNPJ do órgão<input id="cnpj"></label>
+        <label>Período<select id="anos"><option value="2">Últimos 2 anos</option><option value="4" selected>Últimos 4 anos</option><option value="6">Últimos 6 anos</option></select></label>
+        <button class="primary" id="btnPncp">Buscar no PNCP</button>
+        <pre class="log" id="log"></pre>
+      </div>
+      <div class="box">
+        <h3>dados.sc.gov.br · Contratos</h3>
+        <p class="muted">Portal de Dados Abertos de SC. A API mostra a atualização da base; o arquivo (JSON ou CSV) é baixado no portal e carregado aqui.</p>
+        <button class="ghost" id="btnMeta">Ver atualização no portal (API)</button>
+        <div id="meta" class="small"></div>
+        <label>Filtrar pela unidade gestora<input id="unidade"></label>
+        <label class="file">Carregar arquivo do portal<input type="file" id="arqSc" accept=".json,.csv"></label>
+        <p class="msg" id="msgSc"></p>
+      </div>
+    </div>
+    <div class="box mt" id="statusBases"></div>
+  </section>
+
+  <!-- SOBRE -->
+  <section id="tab-sobre" class="view">
+    <header class="top"><div><span class="kick">Sobre</span><h1>Como a Sara funciona</h1></div></header>
+    <div class="three">
+      <div class="box regra-b"><h3>Regra calcula</h3><p>Vigência, dias restantes, faixas 180/120/90/30, score (0,5 × vencimento + 0,3 × valor + 0,2 × criticidade) e extração dos campos do PDF. Sempre igual, auditável.</p></div>
+      <div class="box ia-b"><h3>IA sugere</h3><p>Com chave de API configurada, a IA lê as cláusulas (já mascaradas) e sugere parecer, riscos e checklist, citando só a base legal fornecida. Sem chave, a Sara segue só com regras.</p></div>
+      <div class="box pessoa-b"><h3>Pessoa decide</h3><p>O gestor confere os campos, informa a data de publicação, valida a sugestão e decide entre prorrogar, relicitar ou comprar em conjunto.</p></div>
+    </div>
+    <div class="box mt">
+      <h3>Base legal usada</h3>
+      <ul><li>Lei 14.133/2021, art. 107: prorrogação de serviços e fornecimentos contínuos até 10 anos, se previsto no edital e vantajoso.</li>
+      <li>Lei 14.133/2021, art. 75, VIII: contratação emergencial, que não pode ser prorrogada.</li>
+      <li>IN SEA/SC nº 7/2026, art. 6º, §2º: prorrogação de serviços iniciada com antecedência mínima de 180 dias.</li></ul>
+      <h3>Limitações</h3>
+      <ul><li>A base do dados.sc.gov.br não inclui contratos da Secretaria de Estado da Saúde geridos em outro sistema.</li>
+      <li>No PNCP, a busca é pela data de publicação; contratos muito antigos podem ficar fora do período escolhido.</li>
+      <li>Criticidade e categoria são sugestões por palavras-chave; precisam de revisão humana.</li>
+      <li>PDFs escaneados (só imagem) não são lidos nesta versão.</li></ul>
+      <h3>Privacidade</h3>
+      <p>Fornecedor pessoa física aparece como “nome omitido”. CPF, e-mail, telefone e matrícula são mascarados antes de qualquer trecho aparecer na tela ou ir para a IA. Os PDFs ficam só na memória do servidor local.</p>
+    </div>
+  </section>
+</main>
+
+<div class="drawer" id="drawer"><div class="drawer-in">
+  <button class="close" id="fechar">×</button>
+  <div id="det"></div>
+</div></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

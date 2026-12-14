@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SARA – Saúde: Alerta de Renovação Antecipada</title>
+<meta name="claude:search" content="Painel que acompanha os prazos de vigência de contratos públicos de saúde e avisa antes de vencerem. Mostra cartões por faixa de prazo, tabela com criticidade, leitor de contrato em PDF e um assistente de IA que responde sobre os contratos. Parecido com um painel de gestão de contratos ou um radar de vencimentos.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F1F2F7,#0F1018);--card:light-dark(#fff,#1A1C2A);--ink:light-dark(#181A27,#ECEDF5);--mut:light-dark(#5B6078,#A3A8C0);--line:light-dark(#DCDEEA,#2E3147);--acc:#5C5CFF;--accL:light-dark(#ECECFF,#26265A);--dark:#181A27;--red:light-dark(#C8323A,#FF7A80);--redL:light-dark(#FDECEC,#3A1C22);--amb:light-dark(#9A6200,#F2B451);--ambL:light-dark(#FFF4DC,#3A2C12);--yel:light-dark(#7A6000,#E8D46A);--yelL:light-dark(#FFF9D6,#33300F);--blu:light-dark(#2F5B85,#8DB8E8);--bluL:light-dark(#E8EFF7,#1B2A3D);--grn:light-dark(#1F7A4D,#6FD3A0);--grnL:light-dark(#E6F4EC,#16301F);--vio:light-dark(#5B3596,#C6A8F5);--vioL:light-dark(#F1EAFB,#2A1F3D)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sora,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;font-size:15px}
+.scroll{overflow-x:auto}
+.muted{color:var(--mut)}.small{font-size:13px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--dark);color:#fff}
+.bar{max-width:1240px;margin:0 auto;padding:14px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center;margin-right:auto}
+.dot{width:34px;height:34px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 6px #2B2F47;flex:none}
+.brand b{font-size:20px;letter-spacing:.5px}.brand small{display:block;color:#A3A8C0;font-size:13px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;color:#DCDEEA;padding:10px 14px;border-radius:10px;cursor:pointer;min-height:44px}
+nav button:hover{background:#2B2F47}nav button[aria-current=true]{background:var(--acc);color:#fff;font-weight:600}
+.ref{display:flex;gap:8px;align-items:center;font-size:13px;color:#A3A8C0}
+.ref input{background:#2B2F47;color:#fff;border:1px solid #3A3F5C;border-radius:10px;padding:8px 10px;font-size:15px}
+</style>
+<header><div class="bar">
+  <div class="brand"><span class="dot"></span><div><b>SARA</b><small>Saúde: Alerta de Renovação Antecipada</small></div></div>
+  <nav id="nav"><button data-v="painel" aria-current="true">Painel</button><button data-v="pdf">Ler contrato</button><button data-v="ia">Assistente IA</button><button data-v="fontes">Fontes de dados</button><button data-v="sobre">Sobre</button></nav>
+  <label class="ref">Referência <input type="date" id="ref" value="2026-12-11"></label>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:24px 20px 60px}
+.view{display:none}.view.on{display:block}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:4px 0 8px;font-weight:700}
+h2{font-size:22px;margin:0 0 6px}h3{font-size:17px;margin:0 0 8px}
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:18px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.card b{display:block;font-size:clamp(22px,2.2vw,32px);line-height:1.1;margin:4px 0;white-space:nowrap}
+.card span{font-size:13px;color:var(--mut)}
+.card.k{background:var(--dark);border-color:var(--dark);color:#fff}.card.k span{color:#C9CCE0}
+.card.a{background:var(--acc);border-color:var(--acc);color:#fff}.card.a span{color:#E6E6FF}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.src{font-size:13px;color:var(--mut)}
+</style>
+<main>
+<section class="view on" id="v-painel">
+  <h1 id="titulo">1 em cada 3 contratos da Saúde de SC já está na janela de renovação</h1>
+  <p class="muted" id="sub">338 dos 1.040 contratos vigentes do Fundo Estadual de Saúde vencem em até 180 dias, o prazo em que a norma estadual manda começar a prorrogação (IN SEA/SC nº 7/2026, art. 6º, §2º).</p>
+  <div class="cards" id="cards"></div>
+  <p class="src" id="srcCards"></p>
+
+<style>
+.alert{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:18px}
+.alert select,.alert input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--ink);font-size:16px}
+.alert input{width:260px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;font-weight:600}
+.btn:hover{border-color:var(--acc);color:var(--acc)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}.btn.p:hover{filter:brightness(1.08);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{font-size:14px;margin:8px 2px;min-height:20px}.ok{color:var(--grn)}.err{color:var(--red)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
+.filters select,.filters input{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);color:var(--ink);font-size:16px;min-height:44px}
+.filters input{flex:1;min-width:220px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:16px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:#2B2F47;color:#fff;text-align:left;padding:11px 12px;font-weight:600;white-space:nowrap}
+th:first-child{border-top-left-radius:15px}th:last-child{border-top-right-radius:15px}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover td{background:var(--accL)}
+.r{text-align:right;white-space:nowrap}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.f30{background:var(--redL);color:var(--red)}.f90{background:var(--ambL);color:var(--amb)}.f120{background:var(--yelL);color:var(--yel)}.f180{background:var(--bluL);color:var(--blu)}.fx{background:var(--bg);color:var(--mut)}
+.cAlta{background:var(--redL);color:var(--red)}.cMédia{background:var(--ambL);color:var(--amb)}.cBaixa{background:var(--grnL);color:var(--grn)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+  <div class="alert">
+    <div class="row"><b>Alerta por e-mail</b><span class="muted">contratos que vencem em até</span>
+      <select id="lim" aria-label="Prazo do alerta"><option>30</option><option>90</option><option>120</option><option>180</option></select><span class="muted">dias para</span>
+      <input type="email" id="email" aria-label="E-mail do gestor" placeholder="e-mail do gestor"></div>
+    <div class="row"><a class="btn p" id="gmail" target="_blank" rel="noopener">Abrir no Gmail</a><a class="btn" id="outlook">Outlook</a><button class="btn" id="copiar">Copiar texto</button></div>
+  </div>
+  <p class="msg" id="msgAlerta"></p>
+  <div class="filters">
+    <select id="fFaixa" aria-label="Faixa"><option value="">Todas as faixas</option><option>≤30 dias</option><option>≤90 dias</option><option>≤120 dias</option><option>≤180 dias</option><option>&gt;180 dias</option></select>
+    <select id="fCrit" aria-label="Criticidade"><option value="">Toda criticidade</option><option>Alta</option><option>Média</option><option>Baixa</option></select>
+    <input id="fBusca" placeholder="Buscar por objeto, número ou fornecedor" aria-label="Buscar">
+    <select id="ordem" aria-label="Ordem"><option value="dias">Ordenar por prazo</option><option value="score">Ordenar por prioridade</option><option value="valor">Ordenar por valor</option></select>
+  </div>
+  <div class="tbl scroll"><table class="stack" id="tab"><thead><tr><th>Dias</th><th>Faixa</th><th>Contrato</th><th>Objeto</th><th>Fornecedor</th><th class="r">Valor atual</th><th>Criticidade</th><th class="r">Prioridade</th></tr></thead><tbody></tbody></table></div>
+  <p class="src" id="srcTab"></p>
+  <h2 style="margin-top:28px">Enviados pelo gestor</h2>
+  <div id="enviados" class="muted small">Nenhum contrato enviado. Use “Ler contrato” para adicionar um.</div>
+</section>
+
+<style>
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);border:2px dashed var(--mut);border-radius:18px;padding:38px 20px;cursor:pointer;text-align:center}
+.drop:hover,.drop.over{border-color:var(--acc);background:var(--accL)}.drop input{display:none}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.f{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.f span{font-size:13px;color:var(--mut)}.f b{display:block;font-size:17px;margin-top:3px;overflow-wrap:anywhere}
+.f.w{grid-column:1/-1}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tag{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12.5px;font-weight:700;background:var(--bluL);color:var(--blu)}.tag.ia{background:var(--vioL);color:var(--vio)}.tag.p{background:var(--grnL);color:var(--grn)}
+.aviso{background:var(--ambL);color:var(--amb);border-radius:12px;padding:10px 14px;margin:8px 0;font-size:14px}
+.pub{display:flex;gap:14px;align-items:end;flex-wrap:wrap;background:var(--accL);border-radius:14px;padding:12px 14px;margin:10px 0}
+.pub label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.pub input{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--ink);font-size:16px}
+.trecho{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;font-size:14px}
+.parecer{background:var(--card);border:1px solid var(--vio);border-radius:16px;padding:16px 18px;margin-top:16px}
+.parecer h3{margin:12px 0 4px}.parecer ul{margin:4px 0;padding-left:20px}
+.prog{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;width:0;background:var(--acc)}
+</style>
+<section class="view" id="v-pdf">
+  <h1>Ler contrato ou Termo de Referência</h1>
+  <p class="muted">A regra extrai os campos, a IA escreve o parecer e o gestor confere e decide. CPF, e-mail e telefone são mascarados e o arquivo não sai do seu navegador; só os trechos mascarados vão para a IA, quando você pede o parecer.</p>
+  <label class="drop" id="drop"><input type="file" id="pdf" accept="application/pdf"><b>Clique ou arraste o PDF aqui</b><span class="muted small">Contratos e TRs com texto (PDF escaneado não é lido)</span></label>
+  <div class="prog hidden" id="prog"><i></i></div>
+  <p class="msg" id="msgPdf"></p>
+  <div id="res" class="hidden">
+    <div class="row"><span class="tag">Extraído por regra</span><span class="tag p" id="tipo"></span><span class="muted small" id="pags"></span></div>
+    <div class="grid" id="campos"></div>
+    <div id="avisos"></div>
+    <div class="pub hidden" id="boxPub"><label>Data de publicação no DOE <input type="date" id="pubDOE"></label><span class="small">A vigência conta da publicação: o gestor informa a data e a Sara calcula o prazo.</span></div>
+    <div class="grid" id="prazo"></div>
+    <h2 style="margin-top:20px">Trechos das cláusulas</h2><div id="trechos"></div>
+    <div class="row" style="margin-top:16px"><button class="btn p" id="btnParecer">Gerar parecer com IA</button><button class="btn" id="btnAdd">Adicionar ao painel</button></div>
+    <div id="parecer"></div>
+  </div>
+</section>
+
+<style>
+.chat{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;margin-top:14px}
+@media(max-width:900px){.chat{grid-template-columns:minmax(0,1fr)}}
+.log{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;min-height:380px;max-height:62vh;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.b{max-width:85%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.b.u{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:4px}
+.b.c{align-self:flex-start;background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:4px}
+.ask{display:flex;gap:8px;margin-top:10px}.ask textarea{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);color:var(--ink);font-size:16px;resize:vertical;min-height:48px}
+.chips{display:flex;flex-direction:column;gap:8px}
+.chip{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--ink);min-height:44px}.chip:hover{border-color:var(--acc)}
+</style>
+<section class="view" id="v-ia">
+  <h1>Pergunte à Sara</h1>
+  <p class="muted">Assistente de IA (Claude) que consulta os contratos da tabela e o documento lido, cita o número de cada contrato e só usa a base legal fornecida. A resposta é sugestão: o gestor confere.</p>
+  <div class="aviso hidden" id="semIA">Nesta demonstração pública a IA fica desligada. Painel, alertas e leitura do PDF funcionam normalmente; o parecer com IA roda na versão local do projeto, com chave de API.</div>
+  <div class="chat">
+    <div><div class="log" id="log"><div class="b c">Olá, eu sou a Sara! Posso dizer quais contratos decidir primeiro, explicar o risco de um contrato ou resumir o documento que você leu. O que você quer saber?</div></div>
+      <form class="ask" id="ask"><textarea id="q" rows="2" placeholder="Ex.: quais contratos de alta criticidade vencem nos próximos 30 dias?" aria-label="Pergunta"></textarea><button class="btn p" id="enviar">Enviar</button></form>
+      <p class="msg" id="msgIA"></p></div>
+    <div class="chips" id="chips"></div>
+  </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:14px}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.box label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;margin:10px 0}
+.box input{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:var(--card);color:var(--ink);font-size:16px}
+.box ul{margin:6px 0;padding-left:20px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:14px 0}
+@media(max-width:800px){.three{grid-template-columns:minmax(0,1fr)}}
+.b1{background:var(--bluL)}.b2{background:var(--vioL)}.b3{background:var(--grnL)}
+</style>
+<section class="view" id="v-fontes">
+  <h1>Fontes de dados</h1>
+  <p class="muted">Só dados oficiais e públicos.</p>
+  <div class="two">
+    <div class="box"><h2>dados.sc.gov.br · Contratos</h2>
+      <p>Baixe o arquivo do conjunto <b>Contratos</b> no Portal de Dados Abertos de SC e carregue aqui. A Sara filtra a unidade, aplica o critério de vigência e recalcula os cartões.</p>
+      <p><a href="https://dados.sc.gov.br/dataset/93dab950-e805-4388-8418-cfb3b73f1623" target="_blank" rel="noopener">Abrir o conjunto no portal</a></p>
+      <label>Unidade gestora <input id="unidade" value="Fundo Estadual de Saúde"></label>
+      <label>Arquivo JSON ou CSV <input type="file" id="arq" accept=".json,.csv"></label>
+      <p class="msg" id="msgArq"></p>
+      <button class="btn" id="voltar">Voltar para a amostra</button></div>
+    <div class="box"><h2>PNCP · API pública</h2>
+      <p>A busca automática no Portal Nacional de Contratações Públicas, pelo CNPJ do órgão, funciona na <b>versão local</b> do projeto (servidor em Python), porque uma página publicada não pode chamar sites externos.</p>
+      <p class="muted small">Na versão local: aba “Fontes de dados” → “Buscar no PNCP”. CNPJ do Fundo Estadual de Saúde: 80.673.411/0001-87.</p></div>
+  </div>
+</section>
+
+<section class="view" id="v-sobre">
+  <h1>Regra calcula, IA sugere, gestor decide</h1>
+  <p class="muted">SARA = Saúde: Alerta de Renovação Antecipada. Nenhum contrato vence sem ser visto.</p>
+  <div class="three">
+    <div class="box b1"><h2>Regra</h2><p>Vigência, dias restantes, faixas 180/120/90/30, prioridade (0,5 × vencimento + 0,3 × valor + 0,2 × criticidade) e extração dos campos do PDF. Sempre igual e auditável.</p></div>
+    <div class="box b2"><h2>IA</h2><p>Parecer do contrato e assistente de perguntas, com Claude. Usa só os dados da tela e a base legal abaixo, cita o número do contrato e nunca cita nomes de pessoas.</p></div>
+    <div class="box b3"><h2>Gestor</h2><p>Confere os campos, informa a data de publicação, valida a sugestão e decide entre prorrogar, relicitar ou comprar em conjunto.</p></div>
+  </div>
+  <div class="two">
+    <div class="box"><h2>Base legal</h2><ul>
+      <li>Lei 14.133/2021, art. 107: prorrogação de serviços e fornecimentos contínuos até 10 anos, se previsto no edital e vantajoso.</li>
+      <li>Lei 14.133/2021, art. 75, VIII: contratação emergencial, que não pode ser prorrogada.</li>
+      <li>IN SEA/SC nº 7/2026, art. 6º, §2º: prorrogação de serviços iniciada com antecedência mínima de 180 dias.</li></ul></div>
+    <div class="box"><h2>Limitações</h2><ul>
+      <li>A base do dados.sc.gov.br não inclui contratos da Secretaria de Estado da Saúde geridos em outro sistema.</li>
+      <li>A tabela inicial é uma amostra de contratos reais; os cartões mostram o recorte completo até você carregar o arquivo.</li>
+      <li>Criticidade e categoria são sugestões por palavras-chave e precisam de revisão.</li>
+      <li>Termos aditivos ainda não são lidos: a data de fim pode ter mudado.</li></ul></div>
+  </div>
+  <p class="src" style="margin-top:16px">SARA: projeto criado no Hackathon Trainee Softplan 2026 e evoluído depois do evento, com apoio de IA.</p>
+</section>
+</main>
+
+<style>
+.drawer{position:fixed;inset:0;background:rgba(24,26,39,.5);display:none;justify-content:flex-end;z-index:9}
+.drawer.on{display:flex}.dIn{width:min(580px,100%);background:var(--card);height:100%;overflow:auto;padding:28px 24px;position:relative}
+.x{position:absolute;right:14px;top:10px;background:none;border:0;font-size:30px;color:var(--mut);cursor:pointer;min-width:44px;min-height:44px}
+.kv{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px 12px;margin:14px 0;font-size:14px}.kv span{color:var(--mut)}
+.legal{background:var(--redL);color:var(--red);border-radius:12px;padding:10px 14px;font-size:14px;margin:12px 0}
+.env{display:flex;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:6px 0;color:var(--ink)}
+</style>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true"><div class="dIn"><button class="x" id="fechar" aria-label="Fechar">×</button><div id="det"></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script>
+{
+// ===== núcleo de regras (mesmo comportamento do servidor Python) =====
+const SEM_AC=s=>(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const ALTA=["uti","emergência","pronto-socorro","pronto socorro","centro cirúrgico","cirurg","ventilador","respirador","tomografia","ressonância","hemodiálise","oxigênio","gases medicinais","medicament","nutrição enteral","nutrição parenteral","refeições","alimentação de pacientes","exames","laborat","radiolog","transporte aéreo","home care","hemoterapia","esteriliza","autoclave","lavanderia hospitalar","limpeza hospitalar","área hospitalar","diagnóstic","molecular","intra-aórtico","contra-pulsação","desfibrilador","endoscop","neuro","anestesia"];
+const BAIXA=["locação de imóvel","locação de imoveis","aluguel","material de expediente","escritório","mobiliário","jardinagem","paisagismo","copeira","publicidade","evento"];
+function criticidade(o){const s=SEM_AC(o);for(const k of ALTA)if(s.includes(SEM_AC(k)))return['Alta',`o objeto cita “${k}”, ligado ao atendimento direto ao paciente`];for(const k of BAIXA)if(s.includes(SEM_AC(k)))return['Baixa',`o objeto cita “${k}”, atividade de apoio administrativo`];return['Média','afeta o funcionamento da unidade, sem relação direta com o paciente identificada no objeto'];}
+function categoria(o){const s=SEM_AC(o);if(/\b(obra|reforma|constru|ampliacao|projeto|engenharia|subestacao)/.test(s))return'Obra ou projeto';if(/(refeic|alimenta|medicament|insumo|gases|oxigenio|nutricao enteral|nutricao parenteral)/.test(s))return'Fornecimento contínuo';if(/(manuten|limpeza|higieniza|vigilan|portaria|lavanderia|locacao|laudos|exames|transporte|terceiriza|servicos|reabilita|fisioterap)/.test(s))return'Serviço contínuo';return'Outros (a classificar)';}
+const ENCERR=new Set(["encerrado","concluído","concluido","vencido","rescindido","inativado"]);
+const DIA=864e5;
+function dataISO(v){if(!v)return null;const s=String(v).trim().slice(0,10);let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return`${m[1]}-${m[2]}-${m[3]}`;m=s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);return m?`${m[3]}-${m[2]}-${m[1]}`:null;}
+function diasEntre(fimISO,refISO){return fimISO?Math.round((Date.UTC(...fimISO.split('-').map((x,i)=>i==1?x-1:+x))-Date.UTC(...refISO.split('-').map((x,i)=>i==1?x-1:+x)))/DIA):null;}
+function faixa(d){if(d==null)return null;for(const l of[30,90,120,180])if(d<=l)return`≤${l} dias`;return'>180 dias';}
+function acao(d){if(d==null)return'Informar a data de fim da vigência para calcular o prazo.';if(d<=30)return'Prazo crítico: avaliar prorrogação imediata (se o contrato permitir, Lei 14.133, art. 107) e registrar a justificativa.';if(d<=120)return'Iniciar já a prorrogação ou a nova contratação: a norma pedia início 180 dias antes.';if(d<=180)return'Dentro da janela da IN SEA/SC 7/2026: iniciar agora a prorrogação ou a nova licitação.';return'Acompanhar: entra na janela de 180 dias em breve.';}
+function score(d,v,c,vmax){const ven=d==null?0:Math.max(0,1-Math.min(Math.max(d,0),180)/180);const val=!v||vmax<=0?0:Math.log10(1+v)/Math.log10(1+vmax);return+(0.5*ven+0.3*val+0.2*({Alta:1,'Média':.5,Baixa:0}[c]??.5)).toFixed(3);}
+const EMPRESA=/\b(LTDA|S\.?\/?A\.?|EIRELI|ME|EPP|CIA|COMPANHIA|ASSOCIA|FUNDA[ÇC][ÃA]O|INSTITUTO|HOSPITAL|COOPERATIVA|SERVI[ÇC]OS|COM[ÉE]RCIO|IND[ÚU]STRIA|EMPRESA|SOCIEDADE|UNIVERSIDADE|MUNIC[ÍI]PIO|ESTADO|SECRETARIA|BANCO|CONS[ÓO]RCIO|CENTRO|CL[ÍI]NICA|LABORAT|TELECOM|ENERGIA|ENGENHARIA)/i;
+const PF='Fornecedor pessoa física/individual (nome omitido)';
+function fornecedorSeguro(nome,doc){const d=String(doc||'').replace(/\D/g,'');if(d.length===11)return PF;if(!nome)return'Não informado';if(/^pessoa f[ií]sica$/i.test(nome.trim()))return PF;return EMPRESA.test(nome)?nome.trim():PF;}
+function num(v){if(v==null||v==='')return null;if(typeof v==='number')return v;let s=String(v).trim();if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return isNaN(n)?null:n;}
+function deDadosSC(r){return{numero:String(r.NUCONTRATO||'').trim(),objeto:(r.OBJETO||r.RESUMO||'').trim(),fornecedor:fornecedorSeguro(r.CONTRATADO,r.IDCONTRATADO),valor:num(r.VLATUAL)??num(r.VLORIGINAL),fim:dataISO(r.DTFIMATUAL)||dataISO(r.DTFIM),situacao:(r.SITUACAO||'').trim(),unidade:(r.NMUNIDADEGESTORA||'').trim(),fonte:'dados.sc.gov.br'};}
+
+// ===== leitura de PDF por regra =====
+function removerCabecalhos(t){const L=t.split('\n'),c={};for(const l of L){const k=l.trim();if(k.length>=8&&k.length<=200)c[k]=(c[k]||0)+1;}const pag=/^\s*(P[áa]g(?:ina|\.)\s*\d+\s*de\s*\d+|\(\w{3,6}\s*-\s*\w{2,6}\)\s*$|\d{1,5}\s*$)/i;return L.filter(l=>!(c[l.trim()]>=5)&&!pag.test(l)).join('\n');}
+function normalizar(t){return removerCabecalhos(t).replace(/ /g,' ').replace(/-\n(?=[a-zà-ú])/g,'').replace(/\s+/g,' ').replace(/(\d) ?\/ ?(\d)/g,'$1/$2').trim();}
+function mascarar(t){const i=t.search(/Assinaturas do documento/i);if(i>=0)t=t.slice(0,i);return t.replace(/\b\d{3}\.(?:\d{3}|X{3}|\*{3})\.\d{3}-(?:\d{2}|X{2}|\*{2})\b/gi,'***').replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g,'***@***').replace(/\b\d{3}\.?\d{3}-\d{1,2}-\d{2}\b/g,'***').replace(/\(?\b\d{2}\)?\s?\d{4,5}\s?-\s?\d{4}\b/g,'(**) ****-****');}
+const valorBR=s=>s?parseFloat(s.replace(/\./g,'').replace(',','.')):null;
+function primeiro(pads,t){for(const p of pads){const m=t.match(p);if(m)return m[1]??m[0];}return null;}
+function frasesCom(t,termos,lim=3,tam=420){const fr=t.replace(/([.;])\s+(?=[A-Z0-9ÀÁÂÃÉÊÍÓÔÕÚÇ])/g,'$1\u0001').split('\u0001'),out=[],vis=new Set();for(const f of fr){const fl=f.toLowerCase();if(termos.some(x=>fl.includes(x))){const k=fl.slice(0,80);if(vis.has(k))continue;vis.add(k);out.push(f.length>tam?f.slice(0,tam).trim()+'…':f.trim());if(out.length>=lim)break;}}return out;}
+const EXT={'doze':12,'dezoito':18,'vinte e quatro':24,'vinte quatro':24,'trinta e seis':36,'quarenta e oito':48,'sessenta':60,'seis':6};
+function extrair(bruto){const t=mascarar(normalizar(bruto)),e={avisos:[]};
+ const tr=/TERMO DE REFER[ÊE]NCIA/i.test(t.slice(0,3000)),ct=/CONTRATANTE\s*:/.test(t.slice(0,6000))&&/CONTRATADA\s*:/.test(t.slice(0,8000));
+ e.tipo=ct?'Contrato':tr?'Termo de Referência':'Documento';
+ e.numero=primeiro([/Contrato\s*n[ºo°.]*\s*(\d{1,5}\/\d{4})/i,/\b(\d{4}CT\d{6})\b/,/(CT-\d{3,6}\/\d{4}[\w\/-]*)/],t);
+ e.processo=primeiro([/Processo\s+(?:SES\s*)?n?[ºo°]?\s*(?:SES\s*)?(\d{4,8}\/\d{4})/i,/\bSES\s+(\d{5}\/\d{4})/],t);
+ const m=t.match(/CONTRATADA\s*:\s*(.{3,120}?)\s+CNPJ\s*:?\s*(\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2})/);
+ if(m){e.contratada=m[1].replace(/[.,;\s]+$/,'');e.cnpj=m[2];}else{const c=t.match(/\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}/g)||[];if(c.length>=2)e.cnpj=c[1];}
+ e.objeto=primeiro([/Constitui objeto (?:do presente|deste) Contrato (?:a )?(.{20,500}?)(?:, conforme|\. )/i,/\bOBJETO\b\s*(?:DO CONTRATO)?\s*1\.1\.?\s*(.{20,500}?)\. /i,/1\.\s*OBJETO\s+(.{20,500}?)\. /i],t);
+ e.precoMensal=valorBR(primeiro([/pre[çc]o total mensal.{0,250}?ser[áa] de R\$\s*([\d.]+,\d{2})/i,/(?:custo|valor) (?:estimado )?mensal (?:da contrata[çc][ãa]o )?[ée] de R\$\s*([\d.]+,\d{2})/i],t));
+ e.valorEstimado=e.tipo!=='Contrato'?valorBR(primeiro([/perfazendo um total de R\$\s*([\d.]+,\d{2})/i,/valor (?:total )?estimado.{0,120}?R\$\s*([\d.]+,\d{2})/i],t)):null;
+ e.valorTotal=valorBR(primeiro([/valor (?:global|total) (?:do contrato|da contrata[çc][ãa]o)?\s*(?:[ée] de|:)?\s*R\$\s*([\d.]+,\d{2})/i],t));
+ let me=primeiro([/prazo de vig[êe]ncia (?:da contrata[çc][ãa]o|do contrato)? ?[ée] de (\d{1,3})/i,/vig[êe]ncia.{0,80}?(\d{1,3})\s*\([^)]{3,30}\)\s*meses/i],t);
+ if(!me){const x=primeiro([new RegExp('vig[êe]ncia.{0,80}?\\b('+Object.keys(EXT).join('|')+')\\b\\s*meses','i')],t);me=x?EXT[x.toLowerCase()]:null;}
+ e.vigenciaMeses=me?+me:null;if(e.precoMensal&&e.vigenciaMeses&&!e.valorTotal)e.valorTotal=Math.round(e.precoMensal*e.vigenciaMeses*100)/100;
+ e.daPublicacao=/contad[oa]s?\s+(?:a partir\s+)?da\s+publica[çc][ãa]o/i.test(t);
+ const fx=t.match(/vig[êe]ncia.{0,160}?(\d{2}\/\d{2}\/\d{4})\s*(?:a|até|ate)\s*(\d{2}\/\d{2}\/\d{4})/i);
+ if(fx){e.inicio=dataISO(fx[1]);e.fim=dataISO(fx[2]);}else e.fim=dataISO(primeiro([/(?:t[ée]rmino|fim|final) da vig[êe]ncia[^0-9]{0,40}(\d{2}\/\d{2}\/\d{4})/i,/vig[êe]ncia (?:at[ée]|ate) (\d{2}\/\d{2}\/\d{4})/i],t));
+ const an=primeiro([/prorrog[áa]vel por at[ée] (\d{1,2}) anos/i,/at[ée] o prazo (?:m[áa]ximo )?de (\d{1,2}) anos/i],t);e.prorrogavelAnos=an?+an:null;
+ e.trechos=[...new Set([...frasesCom(t,['prazo de vigência','prazo de vigencia'],2),...frasesCom(t,['prorrogável','prorrogavel','interesse ou desinteresse na prorrogação','manifestar por escrito','180 dias de antecedência','180 (cento e oitenta) dias'],4)])];
+ if(e.daPublicacao&&!e.fim)e.avisos.push('A vigência conta da publicação no DOE e a data não está no PDF: informe a data de publicação.');
+ if(e.tipo==='Termo de Referência')e.avisos.push('Termo de Referência traz valores estimados, não o preço contratado.');
+ return e;}
+function somarMeses(iso,n){const[y,m,d]=iso.split('-').map(Number);const t=m-1+n,Y=y+Math.floor(t/12),M=t%12;const last=new Date(Date.UTC(Y,M+1,0)).getUTCDate();return`${Y}-${String(M+1).padStart(2,'0')}-${String(Math.min(d,last)).padStart(2,'0')}`;}
+function trechosIA(bruto,lim=15000){const t=mascarar(normalizar(bruto)),b=[];for(const p of[/CL[ÁA]USULA PRIMEIRA/gi,/DO OBJETO/gi,/pre[çc]o total mensal/gi,/VIG[ÊE]NCIA/gi,/manifesta[çc][ãa]o de interesse/gi,/VALOR ESTIMADO/gi,/180 (?:\(cento e oitenta\) )?dias/gi]){let k=0;for(const m of t.matchAll(p)){b.push(t.slice(Math.max(0,m.index-150),m.index+1400));if(++k>=2)break;}}return[...new Set(b)].join('\n…\n').slice(0,lim);}
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BRL=v=>v==null?'—':v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const MI=v=>v==null?'—':v>=1e6?'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':BRL(v);
+const N=v=>(v??0).toLocaleString('pt-BR');
+const PCT=(a,b)=>b?(a/b*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—';
+const DT=iso=>iso?iso.split('-').reverse().join('/'):'—';
+const FX=f=>({'≤30 dias':'f30','≤90 dias':'f90','≤120 dias':'f120','≤180 dias':'f180'}[f]||'fx');
+const st={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+const NA='Não consta na amostra';
+const AMOSTRA=[
+['2020CT005396','Contratação de serviços de manutenção corretiva e preventiva em mesas cirúrgicas. CONTRATO 627/2020','ILHATEC COMERCIO DE EQUIPAMENTOS MEDICO-HOSPITALARES LTDA',598248.35,'2026-12-17'],
+['2024CT011413','Serviços de reabilitação multidisciplinar para cumprimento de decisões judiciais',NA,333671.72,'2026-12-18'],
+['2021CT005685','Contratação dos serviços de reabilitação.','CENTRO DE EQUOTERAPIA SANTA MARIA LTDA',40220.74,'2026-12-19'],
+['2024CT011415','Serviços de fisioterapia e terapias complementares para pacientes',NA,34988.08,'2026-12-19'],
+['2024CT011418','Serviços de fisioterapia e terapias multidisciplinares para pacientes',NA,58424.31,'2026-12-19'],
+['2021CT005680','Manutenção preventiva e corretiva de 3 (três) equipamentos de Teste Rápido Molecular (Gene XePert) - CONTRATO 497/2021','CEPHEID BRASIL IMPORTACAO EXPORTACAO E COMERCIO DE PRODUTOS DE DIAGNOSTICOS LTDA',431909.40,'2026-12-21'],
+['CT-00666/2025/SES-FESAUDE','Reforma do sistema de prevenção de incêndio do Hospital Nereu Ramos',NA,1111347.00,'2026-12-29'],
+['2022CT006688','Locação de equipamentos hospitalares (sistemas de contra-pulsação para balão intra-aórtico).','W Z COMERCIO E SERVICOS HOSPITALARES LTDA',2240159.30,'2026-12-31'],
+['2022CT006695','Serviços de Locação de Imóveis - Edifício, Locação de Imóvel para a Agência de Saúde de Xanxerê','Fornecedor pessoa física/individual (nome omitido)',970487.79,'2026-12-31'],
+['2023CT000700','Serviços de reabilitação multidisciplinar para cumprimento de decisões judiciais',NA,89618.46,'2026-12-31'],
+['2026CT005378','Manutenção corretiva e preventiva com substituição de peças em dois ventiladores pulmonares da Sala de Emergência do Pronto Socorro do HRHDS','SEVEN IMPORT EQUIPAMENTOS MEDICOS LTDA',14630.90,'2026-12-31'],
+['164/2023','Emissão de laudos com equipamento de tomografia, PACS/RIS e manutenção preventiva e corretiva para o Hospital Doutor Waldomiro Colautti (HDWC)','PRN SERVICOS DE RADIOLOGIA LTDA',5065205.64,'2026-12-31'],
+['—','Locação de Imóvel para a Agência de Saúde de Xanxerê','MB ADMINISTRACAO E LOCACAO DE IMOVEIS LTDA',155893.36,'2026-12-31'],
+['035/2023','Manutenção preventiva e corretiva com substituição de peças em refrigeradores das unidades da Secretaria de Estado da Saúde','KOMPETENZ CLIMATIZACAO LTDA',3306844.08,'2027-01-04'],
+['256/2026','Manutenção corretiva e preventiva em Drill Neuro-Craniótomo da marca NSK, para as unidades da SES','PANAMEDICAL SISTEMAS LTDA',4715.02,'2027-01-14'],
+['263/2026','Manutenção corretiva em tubos videoendoscópios da marca Fujinon para as unidades da SES, via inexigibilidade de licitação','LABOR MED APARELHAGEM DE PRECISAO LTDA',651910.15,'2027-01-15']
+].map(([numero,objeto,fornecedor,valor,fim])=>({numero,objeto,fornecedor,valor,fim,situacao:'',unidade:'Fundo Estadual de Saúde',fonte:'Amostra do recorte'}));
+const RECORTE={vig:1040,d30:23,d90:123,d120:164,d180:338,v120:208538012.95};
+
+let BASE=AMOSTRA,modo='amostra',LISTA=[],DOC=null,TXT='',ENV=st.get('sara.enviados',[]);
+const REF=()=>$('#ref').value||'2026-12-11';
+
+/* abas com #hash */
+const VIEWS=['painel','pdf','ia','fontes','sobre'];
+function ir(v){if(!VIEWS.includes(v))v='painel';$$('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));$$('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));}
+$$('#nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.v;ir(b.dataset.v);});
+addEventListener('hashchange',()=>ir(location.hash.slice(1)));ir(location.hash.slice(1));
+
+/* painel */
+function montar(){const ref=REF();LISTA=BASE.map(c=>{const d=diasEntre(c.fim,ref);return{...c,dias:d}}).filter(c=>c.dias!=null&&c.dias>=0&&!ENCERR.has((c.situacao||'').toLowerCase())).map(c=>{const[cr,mot]=criticidade(c.objeto);return{...c,faixa:faixa(c.dias),crit:cr,motivo:mot,cat:categoria(c.objeto),acao:acao(c.dias)}});const vmax=Math.max(0,...LISTA.map(c=>c.valor||0));LISTA.forEach(c=>c.score=score(c.dias,c.valor,c.crit,vmax));LISTA.sort((a,b)=>a.dias-b.dias);}
+function conta(l){return{vig:LISTA.length,d30:LISTA.filter(c=>c.dias<=30).length,d90:LISTA.filter(c=>c.dias<=90).length,d120:LISTA.filter(c=>c.dias<=120).length,d180:LISTA.filter(c=>c.dias<=180).length,v120:LISTA.filter(c=>c.dias<=120).reduce((s,c)=>s+(c.valor||0),0)};}
+function cartoes(){const usaRecorte=modo==='amostra'&&REF()==='2026-12-11',k=usaRecorte?RECORTE:conta(),C=(t,n,p,cl='')=>`<div class="card ${cl}"><span>${t}</span><b>${n}</b><span>${p}</span></div>`;
+ $('#cards').innerHTML=C('Contratos vigentes',N(k.vig),'100% da base','k')+C('Vencem em até 30 dias',N(k.d30),PCT(k.d30,k.vig)+' dos vigentes','a')+C('Até 90 dias',N(k.d90),PCT(k.d90,k.vig)+' dos vigentes')+C('Até 120 dias',N(k.d120),PCT(k.d120,k.vig)+' dos vigentes')+C('Até 180 dias',N(k.d180),PCT(k.d180,k.vig)+' · janela da norma')+C('Valor (R$) que vence em 120 dias',(k.v120>=1e6?(k.v120/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':N(Math.round(k.v120))),'soma do valor atual');
+ $('#srcCards').textContent=usaRecorte?'Cartões: recorte completo do Fundo Estadual de Saúde, dados.sc.gov.br (conjunto Contratos), 11/12/2026 08:03.':modo==='amostra'?`Cartões calculados só com a amostra, na data ${DT(REF())}. Os números do recorte completo valem para 11/12/2026.`:`Cartões calculados com o arquivo carregado, na data ${DT(REF())}.`;
+ const showT=usaRecorte;$('#titulo').textContent=showT?'1 em cada 3 contratos da Saúde de SC já está na janela de renovação':`${N(k.d180)} de ${N(k.vig)} contratos vencem em até 180 dias`;
+ $('#sub').textContent=showT?'338 dos 1.040 contratos vigentes do Fundo Estadual de Saúde vencem em até 180 dias, o prazo em que a norma estadual manda começar a prorrogação (IN SEA/SC nº 7/2026, art. 6º, §2º).':`Data de referência ${DT(REF())}. A norma estadual manda começar a prorrogação 180 dias antes do fim (IN SEA/SC nº 7/2026, art. 6º, §2º).`;}
+function filtrados(){const fx=$('#fFaixa').value,cr=$('#fCrit').value,q=$('#fBusca').value.toLowerCase(),o=$('#ordem').value;let l=LISTA.filter(c=>(!fx||c.faixa===fx)&&(!cr||c.crit===cr)&&(!q||[c.objeto,c.numero,c.fornecedor].join(' ').toLowerCase().includes(q)));if(o==='score')l=[...l].sort((a,b)=>b.score-a.score);if(o==='valor')l=[...l].sort((a,b)=>(b.valor||0)-(a.valor||0));return l;}
+function tabela(){const l=filtrados();$('#tab tbody').innerHTML=l.slice(0,500).map(c=>`<tr data-i="${LISTA.indexOf(c)}" tabindex="0"><td class="r"><b>${c.dias}</b></td><td><span class="pill ${FX(c.faixa)}">${esc(c.faixa)}</span></td><td>${esc(c.numero)}</td><td>${esc(c.objeto.length>105?c.objeto.slice(0,105)+'…':c.objeto)}</td><td>${esc(c.fornecedor)}</td><td class="r">${BRL(c.valor)}</td><td><span class="pill c${c.crit}">${c.crit}</span></td><td class="r">${c.score.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</td></tr>`).join('')||'<tr><td colspan="8" class="muted">Nenhum contrato neste filtro.</td></tr>';
+ $$('#tab tbody tr[data-i]').forEach(tr=>{tr.onclick=()=>detalhe(LISTA[+tr.dataset.i]);tr.onkeydown=e=>{if(e.key==='Enter')detalhe(LISTA[+tr.dataset.i]);}});
+ $('#srcTab').textContent=modo==='amostra'?`Tabela: amostra de ${AMOSTRA.length} contratos reais do Fundo Estadual de Saúde (dados.sc.gov.br, recorte de 11/12/2026). Criticidade e prioridade são sugestões por regra.`:`${N(l.length)} contratos no filtro${l.length>500?' (mostrando os 500 primeiros)':''}. Criticidade e prioridade são sugestões por regra.`;}
+function enviados(){$('#enviados').innerHTML=ENV.length?ENV.map((e,i)=>`<div class="env"><div><b>${esc(e.tipo)} ${esc(e.numero||'')}</b> · ${esc((e.objeto||'').slice(0,90))}<br><span class="muted small">Fim: ${DT(e.fim)} · ${BRL(e.valor)} · não entra nos cartões</span></div><button class="btn" data-del="${i}">Remover</button></div>`).join(''):'Nenhum contrato enviado. Use “Ler contrato” para adicionar um.';$$('[data-del]').forEach(b=>b.onclick=()=>{ENV.splice(+b.dataset.del,1);st.set('sara.enviados',ENV);enviados();});}
+function alerta(ids){const lim=+$('#lim').value,l=ids?LISTA.filter(c=>ids.includes(c)):LISTA.filter(c=>c.dias<=lim);const ass=ids?`[SARA] Contrato ${ids[0].numero} vence em ${ids[0].dias} dias`:`[SARA] ${l.length} contrato(s) vencem em até ${lim} dias`;
+ const corpo=`SARA – data de referência ${DT(REF())}\n\n`+l.map(c=>`• ${c.dias} dias | ${c.numero} | ${c.objeto.slice(0,60)} | ${BRL(c.valor)} | Criticidade: ${c.crit}`).join('\n')+`\n\nAção: iniciar a renovação ou avaliar prorrogação (Lei 14.133, art. 107). Sem renovação, risco de contratação emergencial (art. 75, VIII).\nFonte: dados.sc.gov.br (Contratos).\nAlerta gerado pela Sara – revisar antes de agir.`;
+ const to=$('#email').value.trim(),b=corpo.length>1800?corpo.slice(0,1750)+'\n…':corpo;return{l,ass,corpo,to,gmail:`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(ass)}&body=${encodeURIComponent(b)}`,mailto:`mailto:${to}?subject=${encodeURIComponent(ass)}&body=${encodeURIComponent(b)}`};}
+function prepAlerta(){const a=alerta();$('#gmail').href=a.gmail;$('#outlook').href=a.mailto;$('#msgAlerta').innerHTML=a.to?`${a.l.length} contrato(s) entram no alerta para <b>${esc(a.to)}</b>. O Gmail abre com o e-mail pronto; confira e clique em Enviar.`:`${a.l.length} contrato(s) entram no alerta. Digite o e-mail que vai receber o aviso.`;}
+$('#copiar').onclick=async()=>{const a=alerta();try{await navigator.clipboard.writeText(a.ass+'\n\n'+a.corpo);$('#msgAlerta').innerHTML='<span class="ok">Texto do alerta copiado.</span>';}catch{$('#msgAlerta').innerHTML='<span class="err">Não consegui copiar; use “Abrir no Gmail”.</span>';}};
+function detalhe(c){$('#det').innerHTML=`<span class="pill ${FX(c.faixa)}">${esc(c.faixa)} · ${c.dias} dias</span><h2 style="margin-top:10px">Contrato ${esc(c.numero)}</h2><p>${esc(c.objeto)}</p>
+ <div class="kv"><span>Fornecedor</span><b>${esc(c.fornecedor)}</b><span>Valor atual</span><b>${BRL(c.valor)}</b><span>Fim da vigência</span><b>${DT(c.fim)}</b><span>Unidade</span><b>${esc(c.unidade)}</b><span>Categoria</span><b>${esc(c.cat)}</b><span>Fonte</span><b>${esc(c.fonte)}</b></div>
+ <div class="row"><span class="tag">Regra</span><span class="pill c${c.crit}">${c.crit}</span></div><p class="small muted">Por quê: ${esc(c.motivo)}</p><p><b>Ação sugerida:</b> ${esc(c.acao)}</p>
+ <div class="legal">Se este contrato vencer sem renovação ou nova contratação, o órgão pode ter de recorrer à contratação emergencial (Lei 14.133/2021, art. 75, VIII), que não pode ser prorrogada.</div>
+ <div class="row">${DEMO_PUBLICA?'':'<button class="btn p" id="dIA">Analisar com IA</button>'}<a class="btn" id="dMail" target="_blank" rel="noopener">E-mail deste contrato</a></div><div id="dRes"></div>`;
+ const a=alerta([c]);$('#dMail').href=a.gmail;$('#drawer').classList.add('on');$('#fechar').focus();
+ if(!DEMO_PUBLICA)$('#dIA').onclick=async()=>{const s=await IA();if(!s){$('#dRes').innerHTML='<p class="msg err">A IA não está disponível nesta visualização.</p>';return;}$('#dRes').innerHTML='<div class="parecer"><span class="tag ia">IA – revisar</span><p id="dTxt">Analisando…</p></div>';
+  try{await s(`Você apoia o gestor de contratos da saúde pública de Santa Catarina. Analise este contrato e responda em português, em até 6 linhas: criticidade (Alta, Média ou Baixa) com justificativa baseada só no objeto, risco se vencer e a ação realista para o prazo. ${LEGAL} Nunca cite nomes de pessoas.\nContrato: ${JSON.stringify({numero:c.numero,objeto:c.objeto,valor:c.valor,fim:c.fim,dias:c.dias})}`,{onText:({text})=>{$('#dTxt').textContent=text;}});}catch(e){$('#dTxt').textContent=erroIA(e);}};}
+$('#fechar').onclick=()=>$('#drawer').classList.remove('on');$('#drawer').onclick=e=>{if(e.target.id==='drawer')$('#drawer').classList.remove('on');};addEventListener('keydown',e=>{if(e.key==='Escape')$('#drawer').classList.remove('on');});
+function tudo(){montar();cartoes();tabela();enviados();prepAlerta();}
+['#fFaixa','#fCrit','#ordem'].forEach(s=>$(s).onchange=tabela);$('#fBusca').oninput=tabela;$('#ref').onchange=tudo;$('#lim').onchange=prepAlerta;
+$('#email').value=st.get('sara.email','');$('#email').onchange=()=>{st.set('sara.email',$('#email').value);prepAlerta();};
+
+/* IA */
+const LEGAL='Base legal permitida: Lei 14.133/2021 art. 107 (prorrogação de contínuos até 10 anos, se previsto no edital e vantajoso); Lei 14.133/2021 art. 75, VIII (contratação emergencial, não pode ser prorrogada); IN SEA/SC nº 7/2026 art. 6º §2º (iniciar a prorrogação de serviços com antecedência mínima de 180 dias).';
+let _ia;const IA=()=>_ia??=(window.claude?.use?window.claude.use('sample').catch(()=>null):Promise.resolve(null));
+const DEMO_PUBLICA=/github\.io$/.test(location.hostname)||location.protocol==='file:';
+if(DEMO_PUBLICA){$('#semIA').classList.remove('hidden');$('#btnParecer').textContent='Gerar parecer (por regra)';$('#q').disabled=true;$('#enviar').disabled=true;}
+const erroIA=e=>e?.code==='rate_limited'?'Muitas perguntas seguidas; espere alguns segundos.':e?.code==='not_granted'?'A IA não foi autorizada nesta visualização.':'Não consegui falar com a IA agora.';
+
+/* PDF */
+const drop=$('#drop');['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>e.dataTransfer.files[0]&&lerPdf(e.dataTransfer.files[0]));$('#pdf').onchange=e=>e.target.files[0]&&lerPdf(e.target.files[0]);
+async function lerPdf(f){$('#res').classList.add('hidden');$('#parecer').innerHTML='';$('#msgPdf').className='msg';$('#msgPdf').textContent=`Lendo ${f.name}…`;
+ if(!window.pdfjsLib){$('#msgPdf').className='msg err';$('#msgPdf').textContent='O leitor de PDF não carregou. Recarregue a página.';return;}
+ const bar=$('#prog'),fill=$('#prog i');bar.classList.remove('hidden');fill.style.width='0';
+ try{const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,partes=[];
+  for(let p=1;p<=doc.numPages;p++){const tc=await (await doc.getPage(p)).getTextContent();partes.push(tc.items.map(i=>i.str+(i.hasEOL?'\n':' ')).join(''));fill.style.width=(p/doc.numPages*100)+'%';$('#msgPdf').textContent=`Lendo página ${p} de ${doc.numPages}…`;}
+  TXT=partes.join('\n');if(TXT.replace(/\s/g,'').length<200)throw new Error('O PDF parece ser imagem escaneada (sem texto).');
+  DOC={...extrair(TXT),arquivo:f.name,paginas:doc.numPages};}catch(e){$('#msgPdf').className='msg err';$('#msgPdf').textContent=e.message||'Não consegui ler o PDF.';bar.classList.add('hidden');return;}
+ bar.classList.add('hidden');$('#msgPdf').className='msg ok';$('#msgPdf').textContent=`${f.name} lido.`;$('#tipo').textContent=DOC.tipo;$('#pags').textContent=`${DOC.paginas} páginas`;
+ const tr=DOC.tipo==='Termo de Referência',F=(t,v,w='')=>`<div class="f ${w}"><span>${t}</span><b>${v??'—'}</b></div>`;
+ $('#campos').innerHTML=F('Número',esc(DOC.numero))+F('Processo',esc(DOC.processo))+F('CNPJ da contratada',esc(DOC.cnpj))+F('Contratada',esc(DOC.contratada||(tr?'ainda não definida (TR)':null)))+F(tr?'Custo mensal estimado':'Preço mensal',BRL(DOC.precoMensal))+F(tr?'Valor total estimado':'Total no período',BRL(DOC.valorTotal??DOC.valorEstimado))+F('Vigência',DOC.vigenciaMeses?DOC.vigenciaMeses+' meses':null)+F('Prorrogável até',DOC.prorrogavelAnos?DOC.prorrogavelAnos+' anos':null)+F('Objeto',esc(DOC.objeto),'w');
+ $('#avisos').innerHTML=DOC.avisos.map(a=>`<div class="aviso">${esc(a)}</div>`).join('');$('#boxPub').classList.toggle('hidden',!(DOC.daPublicacao&&!DOC.fim));
+ $('#trechos').innerHTML=DOC.trechos.map(t=>`<div class="trecho">“${esc(t)}”</div>`).join('')||'<p class="muted">Nenhuma cláusula de vigência ou prorrogação encontrada.</p>';prazo();$('#res').classList.remove('hidden');}
+function fimDoc(){if(!DOC)return null;if(DOC.fim)return DOC.fim;const p=$('#pubDOE').value;return p&&DOC.vigenciaMeses?somarMeses(p,DOC.vigenciaMeses):null;}
+function prazo(){const fim=fimDoc(),d=diasEntre(fim,REF()),F=(t,v)=>`<div class="f"><span>${t}</span><b>${v}</b></div>`;DOC.fimCalc=fim;DOC.dias=d;
+ $('#prazo').innerHTML=F('Fim da vigência',fim?DT(fim):DOC.daPublicacao?'informe a publicação':'não encontrado')+F('Dias restantes',d??'—')+F('Faixa',d!=null?`<span class="pill ${FX(faixa(d))}">${faixa(d)}</span>`:'—')+F('Ação (regra)',esc(acao(d)));}
+$('#pubDOE').onchange=prazo;
+$('#btnParecer').onclick=async()=>{const s=await IA(),box=$('#parecer');
+ if(!s){box.innerHTML=`<div class="parecer"><span class="tag">Regra (IA indisponível)</span><h3>O que fazer</h3><p>${esc(acao(DOC.dias))}</p><h3>Risco</h3><p>Se vencer sem renovação, o órgão pode ter de recorrer à contratação emergencial (Lei 14.133, art. 75, VIII), que não pode ser prorrogada.</p></div>`;return;}
+ box.innerHTML='<div class="parecer"><span class="tag ia">Gerado por IA ao vivo – revisar</span><p id="pTxt">Lendo as cláusulas…</p></div>';
+ const campos={tipo:DOC.tipo,numero:DOC.numero,objeto:DOC.objeto,precoMensal:DOC.precoMensal,total:DOC.valorTotal??DOC.valorEstimado,vigenciaMeses:DOC.vigenciaMeses,contaDaPublicacao:DOC.daPublicacao,fim:DOC.fimCalc,diasAteOFim:DOC.dias,prorrogavelAteAnos:DOC.prorrogavelAnos};
+ try{const r=await s(`Você apoia o gestor de contratos de uma unidade pública de saúde de Santa Catarina. Leia os campos extraídos por regra e os trechos do documento. Não invente nada que não esteja neles ou na base legal. Nunca cite nomes de pessoas. ${LEGAL}\nCampos: ${JSON.stringify(campos)}\nTrechos:\n"""${trechosIA(TXT)}"""\nResponda em português, em texto simples, com estas seções: RESUMO (3 linhas); O QUE FAZER E QUANDO; RISCOS; CHECKLIST (5 itens); BASE LEGAL USADA.`,{onText:({text})=>{$('#pTxt').textContent=text;}});$('#pTxt').textContent=r.text;}catch(e){$('#pTxt').textContent=erroIA(e);}};
+$('#btnAdd').onclick=()=>{ENV.push({tipo:DOC.tipo,numero:DOC.numero,objeto:DOC.objeto,valor:DOC.valorTotal??DOC.valorEstimado,fim:fimDoc()});st.set('sara.enviados',ENV);enviados();$('#msgPdf').className='msg ok';$('#msgPdf').textContent='Adicionado ao painel, em “Enviados pelo gestor”.';};
+
+/* assistente */
+const SUG=['Quais contratos de alta criticidade vencem nos próximos 30 dias?','Quais 3 contratos eu deveria decidir primeiro, e por quê?','Quanto dinheiro vence até o fim do ano?','Resuma o documento que eu li e o que fazer com ele.'];
+$('#chips').innerHTML=SUG.map(s=>`<button class="chip"${DEMO_PUBLICA?' disabled':''}>${esc(s)}</button>`).join('');$$('.chip').forEach(b=>b.onclick=()=>{$('#q').value=b.textContent;perguntar();});
+const HIST=[];
+const pub=c=>({numero:c.numero,objeto:c.objeto.slice(0,140),fornecedor:c.fornecedor,valor:c.valor,fim:c.fim,dias:c.dias,faixa:c.faixa,criticidade:c.crit,prioridade:c.score});
+const TOOLS=[
+ {name:'buscar_contratos',description:'Lista contratos vigentes da tabela, ordenados. Filtros opcionais.',inputSchema:{type:'object',properties:{ate_dias:{type:'number',description:'só os que vencem em até N dias'},criticidade:{type:'string',enum:['Alta','Média','Baixa']},texto:{type:'string',description:'palavra no objeto ou fornecedor'},ordenar:{type:'string',enum:['prazo','valor','prioridade']}}},
+  execute:({ate_dias,criticidade:cr,texto,ordenar}={})=>{let l=LISTA.filter(c=>(ate_dias==null||c.dias<=ate_dias)&&(!cr||c.crit===cr)&&(!texto||(c.objeto+' '+c.fornecedor).toLowerCase().includes(String(texto).toLowerCase())));l=[...l].sort(ordenar==='valor'?(a,b)=>(b.valor||0)-(a.valor||0):ordenar==='prioridade'?(a,b)=>b.score-a.score:(a,b)=>a.dias-b.dias);return{total:l.length,contratos:l.slice(0,25).map(pub)};}},
+ {name:'panorama',description:'Números gerais: recorte completo oficial e contagens da tabela atual.',inputSchema:{type:'object',properties:{}},execute:()=>({data_referencia:REF(),base:modo,recorte_completo_11_12_2026:RECORTE,tabela_atual:conta()})},
+ {name:'documento_lido',description:'Campos extraídos por regra do último PDF lido (já mascarados), ou nada.',inputSchema:{type:'object',properties:{}},execute:()=>DOC?{tipo:DOC.tipo,numero:DOC.numero,objeto:DOC.objeto,precoMensal:DOC.precoMensal,total:DOC.valorTotal??DOC.valorEstimado,vigenciaMeses:DOC.vigenciaMeses,contaDaPublicacao:DOC.daPublicacao,fim:DOC.fimCalc,dias:DOC.dias,prorrogavelAnos:DOC.prorrogavelAnos,trechos:DOC.trechos}:{documento:null}}];
+function bolha(t,q){const d=document.createElement('div');d.className='b '+(q?'u':'c');d.textContent=t;$('#log').append(d);$('#log').scrollTop=1e9;return d;}
+async function perguntar(){const q=$('#q').value.trim();if(!q)return;$('#q').value='';bolha(q,true);const s=await IA();if(!s){bolha('A IA não está disponível nesta versão da página.');return;}
+ const sys=`Você é a Sara (Saúde: Alerta de Renovação Antecipada), assistente do gestor de contratos da saúde pública estadual de Santa Catarina. Responda em português, curto e direto, em texto simples. Use as ferramentas para consultar os dados; nunca invente número, valor ou data. Cite o número de cada contrato. Data de referência: ${DT(REF())}. A tabela atual é ${modo==='amostra'?'uma amostra de contratos reais; para números gerais, use o recorte completo da ferramenta panorama':'o arquivo carregado pelo gestor'}. ${LEGAL} Nunca cite nomes de pessoas. Lembre que é sugestão e o gestor decide.`;
+ HIST.push({role:'user',content:(HIST.length?'':sys+'\n\n')+q});const el=bolha('Pensando…');$('#enviar').disabled=true;
+ try{const r=await s(HIST,{tools:TOOLS,cache:false,onText:({text})=>{el.textContent=text;$('#log').scrollTop=1e9;}});el.textContent=r.text;HIST.push({role:'assistant',content:r.text});}catch(e){el.textContent=erroIA(e);HIST.pop();}finally{$('#enviar').disabled=false;}}
+$('#ask').onsubmit=e=>{e.preventDefault();perguntar();};$('#q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();perguntar();}};
+
+/* fontes */
+function lerCSV(t){const d=(t.slice(0,5000).split(';').length>t.slice(0,5000).split(',').length)?';':',';const linhas=[];let cur=[''],q=false,row=[];for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){cur[0]+='"';i++;}else q=false;}else cur[0]+=ch;}else if(ch==='"')q=true;else if(ch===d){row.push(cur[0]);cur=[''];}else if(ch==='\n'){row.push(cur[0].replace(/\r$/,''));linhas.push(row);row=[];cur=[''];}else cur[0]+=ch;}if(cur[0]||row.length){row.push(cur[0]);linhas.push(row);}const h=linhas.shift()||[];return linhas.map(r=>Object.fromEntries(h.map((k,i)=>[k.trim(),r[i]])));}
+$('#arq').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#msgArq').className='msg';$('#msgArq').textContent=`Lendo ${f.name} (${(f.size/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})} MB)…`;
+ try{const t=await f.text();let d=f.name.toLowerCase().endsWith('.json')?JSON.parse(t):lerCSV(t);if(!Array.isArray(d))d=d.data||d.records||[];const u=SEM_AC($('#unidade').value.trim()),vis=new Set(),out=[];
+  for(const r of d){if(!('NUCONTRATO' in r))continue;const c=deDadosSC(r);if(u&&!SEM_AC(c.unidade).includes(u))continue;const k=c.unidade+'|'+c.numero;if(vis.has(k)||!(c.valor>0))continue;vis.add(k);out.push(c);}
+  if(!out.length)throw new Error('Nenhum contrato da unidade informada no arquivo.');BASE=out;modo='arquivo';tudo();$('#msgArq').className='msg ok';$('#msgArq').textContent=`${N(d.length)} registros lidos, ${N(out.length)} contratos da unidade carregados. Veja a aba Painel.`;}
+ catch(er){$('#msgArq').className='msg err';$('#msgArq').textContent=er.message||'Arquivo inválido.';}};
+$('#voltar').onclick=()=>{BASE=AMOSTRA;modo='amostra';tudo();$('#msgArq').textContent='Voltou para a amostra.';};
+
+tudo();
+}
+</script>
+</body>
+</html>
